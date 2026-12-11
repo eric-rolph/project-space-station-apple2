@@ -182,7 +182,7 @@ async function boot() {
         'white': 'white',
       };
       
-      const speedSelect = document.getElementById('speed-select') as HTMLSelectElement;
+      const speedSelect = document.getElementById('speed-select') as HTMLSelectElement | null;
       const speedMap: Record<string, string> = {
         '1': 'normal',
         '2': 'two',
@@ -204,7 +204,7 @@ async function boot() {
         '0': 'warp',
       };
       
-      const colorSelect = document.getElementById('color-select') as HTMLSelectElement;
+      const colorSelect = document.getElementById('color-select') as HTMLSelectElement | null;
       const colorMap: Record<string, string> = {
         'color': 'color',
         'green': 'green',
