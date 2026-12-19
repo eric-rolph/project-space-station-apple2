@@ -1,36 +1,39 @@
-# Project: Space Station — Apple II Emulator
+# Project: Space Station - Apple II Emulator
 
-A modern, browser-based emulator portal for the classic 1987 Apple II game **Project: Space Station**, originally developed by Larry and David E. George. 
-
-This project provides a fully playable version of the game directly in the browser, featuring a custom space-themed UI, disk swapping capabilities (Side A and Side B), and save/load state functionality.
+Play **Project: Space Station** (1985, Apple II) in the browser using an embedded Apple IIe emulator, with Side A/B disk swapping and save states.
 
 ## Features
-- **In-Browser Play:** No installation or extra software required. Just open the page and play.
-- **Custom Theming:** A dynamic, immersive space-themed UI featuring a starfield background, phosphor green terminal aesthetic, and authentic CRT styling.
-- **Save/Load Functionality:** Persistent save states allowing you to pick up your game exactly where you left off.
-- **Disk Management:** Seamlessly swap between Side A and Side B when prompted by the game.
 
-## Technologies Used
-- **Emulator Core:** [Apple2TS](https://github.com/chris-torrence/apple2ts) - A TypeScript-based Apple II emulator.
-- **Hosting:** [Cloudflare Workers](https://workers.cloudflare.com)
-- **Frontend:** Vanilla HTML/CSS/JS (TypeScript) with Vite.
+- **Auto-booting Side A & disk swap:** Boots `public/disks/pss_side_a.dsk` on load. When prompted by the game, click **SIDE B** in the toolbar (then press `Enter` or `Space`) to mount `public/disks/pss_side_b.dsk` into Drive 1.
+- **CRT display & speed controls:** Starfield UI with a scanline CRT bezel, display modes (Color, Green Phosphor, Amber Phosphor, White), CPU speed presets (1 MHz, 2x, 4x, Unlimited), reset, and fullscreen.
+- **Save and load states:** Export machine snapshots as `.a2ts` files (RAM, CPU registers, and disk changes) and reload them later.
+- **Keyboard controls:** `A`/`Z` (Up/Down), `←`/`→` (Left/Right), `Enter`/`Space` (Confirm/Fire), `Esc` (Cancel/Menu), and `Ctrl+Shift+R` (Reset Apple IIe).
 
-## Architecture & How It Works
-This project uses an elegant serverless architecture that combines static edge hosting with cross-origin iframe communication.
+## Stack
 
-- **Hosting & Edge Delivery:** There is no traditional backend server. The project is built using Vite into static assets (HTML/CSS/JS and disk images) and deployed to Cloudflare Workers. Cloudflare serves these files instantly from the edge.
-- **Apple2TS Integration:** A pre-compiled version of the [Apple2TS](https://github.com/chris-torrence/apple2ts) emulator lives in the `public/emulator/` directory. The main application embeds this emulator within an `<iframe>`.
-- **Disk Injection:** The emulator is initialized by passing a dynamic URL fragment (e.g., `#https://[site]/disks/pss_side_a.dsk`). The Apple2TS iframe parses this fragment, downloads the `.dsk` file from the edge, and mounts it directly into the virtual floppy drive.
-- **Bi-directional Communication:** The custom UI communicates with the isolated emulator via the `postMessage` API. When saving, the UI requests a state snapshot from the iframe, which serializes the RAM, CPU registers, and disk modifications, allowing the UI to download it as a `.a2ts` file. During loading, the UI posts this file back into the iframe to instantly restore the machine state.
+- **Emulator core:** [Apple2TS](https://github.com/chris-torrence/apple2ts) (TypeScript Apple II emulator)
+- **Frontend:** TypeScript, HTML, CSS, Vite
+- **Hosting:** [Cloudflare Workers](https://workers.cloudflare.com) static assets
+
+## How It Works
+
+- **Static edge delivery:** Vite builds the frontend and copies `public/` (the pre-built Apple2TS bundle and both `.dsk` images) into `dist/`. A thin Cloudflare Worker (`worker/index.ts`) serves files from the `ASSETS` binding and adds CORS and immutable cache headers for `.dsk` requests.
+- **Emulator & disk mounting:** `src/main.ts` embeds `public/emulator/index.html` in an `<iframe>` configured for an enhanced Apple IIe (`machine=apple2ee`, `appmode=embed`) and mounts Side A via the URL hash fragment (`#https://<host>/disks/pss_side_a.dsk`).
+- **Disk swap & save/load messaging:** The page communicates with the emulator iframe over `window.postMessage` using `mountDiskFromUrl` (to load Side B into Drive 1, `driveIndex: 0`), `saveState`, and `loadState` for `.a2ts` snapshots.
 
 ## Local Development
-1. Clone the repository.
-2. Install dependencies: `npm install`
-3. Start the development server: `npm run dev`
-4. Build for production: `npm run build`
-5. Deploy to Cloudflare Workers: `npm run deploy`
+
+```bash
+npm install
+npm run dev          # Vite dev server
+npm run dev:worker   # Local Cloudflare Worker via Wrangler
+npm run build        # Build static assets to dist/
+npm run preview      # Preview the production build
+npm run deploy       # Build and deploy with wrangler.toml
+```
 
 ## Credits
-- Emulated using [Apple2TS](https://github.com/chris-torrence/apple2ts).
-- Game preservation provided by the [Internet Archive](https://archive.org).
-- Original game by Larry and David E. George (1987).
+
+- Emulated with [Apple2TS](https://github.com/chris-torrence/apple2ts).
+- Disk preservation by the [Internet Archive](https://archive.org).
+- Original game designed by Lawrence Holland and published by HESware (1985).
