@@ -2,6 +2,8 @@
 
 Play **Project: Space Station** (1985, Apple II) in the browser using an embedded Apple IIe emulator, with Side A/B disk swapping and save states.
 
+To play it from this repository, [run it on your own computer](#local-development). You need [Node.js](https://nodejs.org).
+
 ## Features
 
 - **Auto-booting Side A & disk swap:** Boots `public/disks/pss_side_a.dsk` on load. When prompted by the game, click **SIDE B** in the toolbar (then press `Enter` or `Space`) to mount `public/disks/pss_side_b.dsk` into Drive 1.
@@ -25,9 +27,9 @@ Play **Project: Space Station** (1985, Apple II) in the browser using an embedde
 
 ```bash
 npm install
-npm run dev          # Vite dev server
-npm run dev:worker   # Local Cloudflare Worker via Wrangler
+npm run dev          # Start the game and open http://localhost:3000
 npm run build        # Build static assets to dist/
+npm run dev:worker   # Local Cloudflare Worker via Wrangler (build first)
 npm run preview      # Preview the production build
 npm run deploy       # Build and deploy with wrangler.toml
 ```
